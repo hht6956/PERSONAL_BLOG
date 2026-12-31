@@ -1,16 +1,19 @@
 ---
-import HeaderLink from './HeaderLink.astro';
 import { SITE_TITLE } from '../consts';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+  pathname === href || (href !== '/' && pathname.startsWith(href + '/'));
 ---
 
 <header>
   <nav>
     <a href="/" class="brand">{SITE_TITLE}</a>
     <div class="internal-links">
-      <HeaderLink href="/about">About</HeaderLink>
-      <HeaderLink href="/track">Track</HeaderLink>
-      <HeaderLink href="/portfolio">Portfolio</HeaderLink>
-      <HeaderLink href="/admin">Admin</HeaderLink>
+      <a href="/about" class={isActive('/about') ? 'active' : ''}>About</a>
+      <a href="/track" class={isActive('/track') ? 'active' : ''}>Track</a>
+      <a href="/portfolio" class={isActive('/portfolio') ? 'active' : ''}>Portfolio</a>
+      <a href="/admin" class={isActive('/admin') ? 'active' : ''}>Admin</a>
     </div>
   </nav>
 </header>
@@ -38,5 +41,16 @@ import { SITE_TITLE } from '../consts';
     display: flex;
     gap: 1rem;
     align-items: center;
+  }
+  .internal-links a {
+    text-decoration: none;
+    color: #475569;
+    padding: 0.35rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  .internal-links a.active {
+    color: #0f172a;
+    font-weight: 700;
+    border-bottom-color: #2563eb;
   }
 </style>
