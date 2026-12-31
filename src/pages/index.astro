@@ -1,21 +1,20 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 ---
 
 <!doctype html>
 <html lang="ko">
   <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BLOG</title>
   </head>
   <body>
     <Header />
     <main class="home-minimal">
       <p class="hero-quote">{SITE_DESCRIPTION}</p>
     </main>
-    <Footer />
   </body>
 </html>
 
