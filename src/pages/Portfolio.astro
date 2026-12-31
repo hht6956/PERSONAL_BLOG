@@ -2,20 +2,78 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <BaseHead title={`Portfolio | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
   </head>
   <body>
     <Header />
-    <main>
+    <main class="wrap">
       <h1>Portfolio</h1>
-      <p>작업물.</p>
+      <p class="sub">Research · Competition · Award · Project</p>
+      <div id="pf-list" class="grid">불러오는 중...</div>
     </main>
     <Footer />
+
+    <script>
+      import { supabase } from '../lib/supabase';
+
+      const listEl = document.getElementById('pf-list');
+
+      async function loadPortfolio() {
+        if (!supabase) {
+          listEl.textContent = 'Supabase 환경변수를 설정해 주세요.';
+          return;
+        }
+        const { data, error } = await supabase
+          .from('portfolio_items')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          listEl.textContent = `불러오기 실패: ${error.message}`;
+          return;
+        }
+        if (!data || data.length === 0) {
+          listEl.textContent = '아직 등록된 연구/대회 기록이 없습니다.';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        data.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.innerHTML = `
+            <span class="kind">${item.kind ?? 'Project'}${item.date_label ? ` · ${item.date_label}` : ''}</span>
+            <h2>${item.title}</h2>
+            ${item.organization ? `<p class="org">${item.organization}</p>` : ''}
+            <p>${item.summary}</p>
+            ${item.link_url ? `<a href="${item.link_url}" target="_blank" rel="noreferrer">자세히 보기 →</a>` : ''}
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      loadPortfolio();
+    </script>
   </body>
 </html>
+
+<style>
+  .wrap { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+  .sub { color: #64748b; margin-top: -0.5rem; margin-bottom: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .kind { font-size: 0.8rem; font-weight: 700; color: #2563eb; }
+  .org { color: #64748b; font-size: 0.9rem; margin: 0; }
+</style>
